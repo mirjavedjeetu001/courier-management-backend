@@ -1,0 +1,765 @@
+{
+  "info": {
+    "name": "Courier Management System API",
+    "description": "Complete API collection for Courier and Parcel Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "courier-mgmt-api-v1",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parcelId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"password123\",\n  \"fullName\": \"John Customer\",\n  \"phone\": \"+1234567890\",\n  \"role\": \"customer\",\n  \"address\": \"123 Main Street, City\",\n  \"latitude\": 23.8103,\n  \"longitude\": 90.4125\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new customer account"
+          }
+        },
+        {
+          "name": "Register Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"agent@example.com\",\n  \"password\": \"password123\",\n  \"fullName\": \"Mike Agent\",\n  \"phone\": \"+1234567891\",\n  \"role\": \"agent\",\n  \"address\": \"456 Agent Road, City\",\n  \"latitude\": 23.7515,\n  \"longitude\": 90.3772\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new delivery agent account"
+          }
+        },
+        {
+          "name": "Register Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\",\n  \"fullName\": \"Admin User\",\n  \"phone\": \"+1234567892\",\n  \"role\": \"admin\",\n  \"address\": \"789 Admin Street, City\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new admin account"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.environment.set('token', response.token);",
+                  "pm.environment.set('userId', response.user.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "profile"]
+            },
+            "description": "Get current user profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Updated\",\n  \"phone\": \"+1234567890\",\n  \"address\": \"Updated Address\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "profile"]
+            },
+            "description": "Update user profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parcels (Customer)",
+      "item": [
+        {
+          "name": "Book Parcel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "pm.environment.set('parcelId', response.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupAddress\": \"123 Pickup Street, Dhaka\",\n  \"pickupLatitude\": 23.8103,\n  \"pickupLongitude\": 90.4125,\n  \"pickupPhone\": \"+8801234567890\",\n  \"pickupContactName\": \"John Doe\",\n  \"deliveryAddress\": \"456 Delivery Avenue, Dhaka\",\n  \"deliveryLatitude\": 23.7515,\n  \"deliveryLongitude\": 90.3772,\n  \"deliveryPhone\": \"+8809876543210\",\n  \"deliveryContactName\": \"Jane Smith\",\n  \"size\": \"medium\",\n  \"type\": \"package\",\n  \"weight\": 2.5,\n  \"description\": \"Electronics and accessories\",\n  \"paymentMethod\": \"cod\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels"]
+            },
+            "description": "Book a new parcel for delivery"
+          }
+        },
+        {
+          "name": "Get My Parcels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parcels/my-parcels",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "my-parcels"]
+            },
+            "description": "Get all parcels for current customer"
+          }
+        },
+        {
+          "name": "Track Parcel by Number",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parcels/track/CPM123456789",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "track", "CPM123456789"]
+            },
+            "description": "Track parcel using tracking number (public endpoint)"
+          }
+        },
+        {
+          "name": "Get Parcel Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}"]
+            },
+            "description": "Get detailed information about a specific parcel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Agent Operations",
+      "item": [
+        {
+          "name": "Get Assigned Parcels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/agent/parcels",
+              "host": ["{{baseUrl}}"],
+              "path": ["agent", "parcels"]
+            },
+            "description": "Get all parcels assigned to the agent"
+          }
+        },
+        {
+          "name": "Get Parcel Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/agent/parcels/{{parcelId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["agent", "parcels", "{{parcelId}}"]
+            },
+            "description": "Get details of an assigned parcel"
+          }
+        },
+        {
+          "name": "Update Parcel Status - Picked Up",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"picked_up\",\n  \"notes\": \"Package picked up from sender\",\n  \"latitude\": 23.8103,\n  \"longitude\": 90.4125\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}", "status"]
+            },
+            "description": "Mark parcel as picked up"
+          }
+        },
+        {
+          "name": "Update Parcel Status - In Transit",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_transit\",\n  \"notes\": \"Package is on the way to destination\",\n  \"latitude\": 23.7800,\n  \"longitude\": 90.4000\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}", "status"]
+            },
+            "description": "Mark parcel as in transit"
+          }
+        },
+        {
+          "name": "Update Parcel Status - Out for Delivery",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"out_for_delivery\",\n  \"notes\": \"Package out for delivery\",\n  \"latitude\": 23.7515,\n  \"longitude\": 90.3772\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}", "status"]
+            },
+            "description": "Mark parcel as out for delivery"
+          }
+        },
+        {
+          "name": "Update Parcel Status - Delivered",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"delivered\",\n  \"notes\": \"Package delivered successfully\",\n  \"latitude\": 23.7515,\n  \"longitude\": 90.3772\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}", "status"]
+            },
+            "description": "Mark parcel as delivered"
+          }
+        },
+        {
+          "name": "Update Parcel Status - Failed",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"failed\",\n  \"notes\": \"Customer not available, will retry tomorrow\",\n  \"latitude\": 23.7515,\n  \"longitude\": 90.3772\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/parcels/{{parcelId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["parcels", "{{parcelId}}", "status"]
+            },
+            "description": "Mark parcel delivery as failed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Operations",
+      "item": [
+        {
+          "name": "Get Dashboard Metrics",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/dashboard",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "dashboard"]
+            },
+            "description": "Get comprehensive dashboard metrics"
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users"]
+            },
+            "description": "Get all users in the system"
+          }
+        },
+        {
+          "name": "Get Users by Role - Customers",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?role=customer",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users"],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "customer"
+                }
+              ]
+            },
+            "description": "Get all customers"
+          }
+        },
+        {
+          "name": "Get Users by Role - Agents",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/users?role=agent",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "users"],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "agent"
+                }
+              ]
+            },
+            "description": "Get all delivery agents"
+          }
+        },
+        {
+          "name": "Get All Parcels",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/parcels",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "parcels"]
+            },
+            "description": "Get all parcels in the system"
+          }
+        },
+        {
+          "name": "Get Parcels by Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/parcels?status=pending",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "parcels"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": "Get parcels filtered by status"
+          }
+        },
+        {
+          "name": "Assign Agent to Parcel",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": \"agent-uuid-here\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/parcels/{{parcelId}}/assign",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "parcels", "{{parcelId}}", "assign"]
+            },
+            "description": "Assign a delivery agent to a parcel"
+          }
+        },
+        {
+          "name": "Export Report - CSV",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports/export?format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reports", "export"],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "description": "Export all parcels data as CSV"
+          }
+        },
+        {
+          "name": "Export Report - JSON",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/admin/reports/export?format=json",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin", "reports", "export"],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "json"
+                }
+              ]
+            },
+            "description": "Export all parcels data as JSON"
+          }
+        }
+      ]
+    }
+  ]
+}
